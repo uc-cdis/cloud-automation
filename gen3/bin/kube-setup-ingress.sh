@@ -330,6 +330,10 @@ fi
 
 gen3_log_info "Applying ingress resource"
 export ARN=$(g3kubectl get configmap global --output=jsonpath='{.data.revproxy_arn}')
+# ALB listener SSL policy; override per commons with `alb_ssl_policy` in the global configmap.
+# Every ingress in the same ALB group must use the same policy.
+export ALB_SSL_POLICY=$(g3kubectl get configmap global --output=jsonpath='{.data.alb_ssl_policy}')
+export ALB_SSL_POLICY=${ALB_SSL_POLICY:-ELBSecurityPolicy-TLS13-1-3-FIPS-PQ-2025-09}
 g3kubectl apply -f "${GEN3_HOME}/kube/services/revproxy/revproxy-service.yaml"
 envsubst <$scriptDir/ingress.yaml | g3kubectl apply -f -
 if [ "$deployWaf" = true ]; then
